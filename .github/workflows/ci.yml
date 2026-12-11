@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# 同一分支/PR 的新提交会取消上一次仍在跑的检查
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PNPM_VERSION: '12.27.0'
+  NODE_VERSION: '22'
+
+jobs:
+  web:
+    name: 前端 · 单测 + 类型检查
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: Sigil DSL 单测（T1–T10 验收矩阵）
+        run: pnpm --filter @sigil/core test
+
+      - name: Desktop 类型检查
+        run: pnpm --filter @sigil/desktop exec tsc --noEmit
+
+  tauri:
+    name: Rust 宿主 · 编译检查
+    runs-on: windows-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: 安装 Rust 工具链
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Rust 编译缓存
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      # tauri::generate_context!() 在编译期会读取 frontendDist，dist 不存在会直接编译失败
+      - name: 生成前端产物（cargo check 前置）
+        run: pnpm --filter @sigil/desktop build
+
+      # 当前仓库尚未统一 rustfmt 风格，先只报告不拦门；格式化收敛后去掉 continue-on-error
+      - name: rustfmt 检查（暂不阻塞）
+        continue-on-error: true
+        working-directory: apps/desktop/src-tauri
+        run: cargo fmt --all -- --check
+
+      # 同上：clippy 暂不设 -D warnings，先积累修复清单
+      - name: clippy（暂不阻塞）
+        continue-on-error: true
+        working-directory: apps/desktop/src-tauri
+        run: cargo clippy --all-targets
+
+      - name: cargo check（阻塞门禁）
+        working-directory: apps/desktop/src-tauri
+        run: cargo check --all-targets

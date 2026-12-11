@@ -10,6 +10,8 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=flat-square&logo=windows&logoColor=white)](#-windows-快速启动)
 [![Local First](https://img.shields.io/badge/Storage-Pure_Markdown-F59E0B?style=flat-square&logo=markdown&logoColor=white)](#-windows-快速启动)
+[![CI](https://github.com/CONFISION/taglet-desktop/actions/workflows/ci.yml/badge.svg)](https://github.com/CONFISION/taglet-desktop/actions/workflows/ci.yml)
+[![Release](https://github.com/CONFISION/taglet-desktop/actions/workflows/release.yml/badge.svg)](https://github.com/CONFISION/taglet-desktop/actions/workflows/release.yml)
 
 **把待办钉在桌面上，把文件挂在便签边。**
 静默驻留托盘 · 毫秒级符号捕获 · 无框透明桌面浮签 · 真实物理柔绳吊牌
@@ -89,6 +91,22 @@ pnpm --filter @sigil/desktop tauri build
 ```
 
 安装完成后打开 `Taglet.config` → **常规与外观** → 开启 **随 Windows 开机自启**，每次开机即自动静默驻留托盘。
+
+### 持续集成与发布
+
+| 触发 | 流水线 | 做什么 |
+| :--- | :--- | :--- |
+| Push `main` / PR / 手动 | [ci.yml](.github/workflows/ci.yml) | Sigil DSL 单测（T1–T10）· Desktop 类型检查 · `cargo check`；`rustfmt`/`clippy` 先只报告不拦门 |
+| 打 tag `v*` / 手动 | [release.yml](.github/workflows/release.yml) | 校验 tag 与三处版本号一致 → `tauri-action` 出 MSI + NSIS → 生成 **draft** Release，人工确认后发布 |
+
+发版流程（版本号三处必须同步：`tauri.conf.json` / `apps/desktop/package.json` / `Cargo.toml`）：
+
+```powershell
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+版本号不一致会在出包前直接失败并列出差异，不会产出错误版本的安装包。
 
 <details>
 <summary><b>📁 数据存储与项目目录结构</b></summary>

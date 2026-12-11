@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要发布的 tag（例如 v1.0.1，需已存在于远端）'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  PNPM_VERSION: '12.27.0'
+  NODE_VERSION: '22'
+
+jobs:
+  publish:
+    name: Windows 安装包 · 构建并发布
+    runs-on: windows-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 安装 pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: 安装 Rust 工具链
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust 编译缓存
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: 校验版本号与 tag 一致
+        run: node scripts/check-release-version.mjs
+
+      - name: 构建并发布（MSI + NSIS 安装包）
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/desktop
+          tagName: ${{ env.RELEASE_TAG }}
+          releaseName: 'Taglet ${{ env.RELEASE_TAG }}'
+          releaseBody: |
+            Taglet ${{ env.RELEASE_TAG }} 安装包
+
+            - `*-setup.exe` — NSIS 安装包（推荐，支持静默安装与开机自启）
+            - `*.msi` — MSI 安装包
+
+            安装后打开 `Taglet.config` → **常规与外观** → 开启 **随 Windows 开机自启**。
+
+            数据目录：`%USERPROFILE%\.sigil-workspace\`
+          releaseDraft: true
+          prerelease: false
