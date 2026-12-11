@@ -1,0 +1,8 @@
+node_modules/
+dist/
+target/
+*.tmp
+.DS_Store
+
+# Tauri 自动生成的 ACL schema（每次 dev/build 重新生成，不入库）
+apps/desktop/src-tauri/gen/

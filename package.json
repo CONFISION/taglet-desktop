@@ -1,0 +1,11 @@
+{
+  "name": "sigil-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "pnpm --filter @sigil/core test",
+    "dev:web": "pnpm --filter @sigil/desktop dev",
+    "dev:tauri": "pnpm --filter @sigil/desktop tauri dev",
+    "build:tauri": "pnpm --filter @sigil/desktop tauri build"
+  }
+}

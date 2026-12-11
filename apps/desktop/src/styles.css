@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --pill-bg: rgba(255, 255, 255, 0.94);
+  --pill-border: rgba(15, 23, 42, 0.12);
+  --pill-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08);
+  --pill-focus-shadow: 0 0 0 1.5px rgba(99, 102, 241, 0.28), 0 14px 34px -8px rgba(15, 23, 42, 0.22);
+  --surface-bg: rgba(255, 255, 255, 0.96);
+  --surface-border: rgba(15, 23, 42, 0.1);
+  --note-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.22), 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+html.dark {
+  --pill-bg: rgba(26, 29, 38, 0.94);
+  --pill-border: rgba(255, 255, 255, 0.14);
+  --pill-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.45);
+  --pill-focus-shadow: 0 0 0 1.5px rgba(129, 140, 248, 0.4), 0 16px 38px -8px rgba(0, 0, 0, 0.85);
+  --surface-bg: rgba(22, 25, 33, 0.96);
+  --surface-border: rgba(255, 255, 255, 0.12);
+  --note-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* CRITICAL: 100% transparent root so native OS windows have ZERO white box */
+html, body, #root {
+  background: transparent !important;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.snappy {
+  transition: background-color 70ms ease, border-color 70ms ease, opacity 75ms ease, box-shadow 75ms ease;
+}
+
+.spotlight-pill {
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  box-shadow: var(--pill-shadow);
+}
+.spotlight-pill:focus-within {
+  box-shadow: var(--pill-focus-shadow);
+}
+
+.frosted-panel {
+  background: var(--surface-bg);
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--pill-shadow);
+}
+
+.sticky-card {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.13);
+  box-shadow: var(--note-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+html.dark .sticky-card {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.note-yellow { background-color: #fff2b2; color: #3b2f0b; }
+.note-pink   { background-color: #ffd6dc; color: #441620; }
+.note-blue   { background-color: #cce8ff; color: #0f2c47; }
+.note-mint   { background-color: #d3f6e2; color: #0e3824; }
+.note-lilac  { background-color: #e9ddff; color: #2b184a; }
+.note-paper  { background-color: #ffffff; color: #1e293b; }
+
+html.dark .note-yellow { background-color: #2b2517; color: #f5e6ba; }
+html.dark .note-pink   { background-color: #2e1d22; color: #f8d4dc; }
+html.dark .note-blue   { background-color: #192534; color: #cde5fc; }
+html.dark .note-mint   { background-color: #182a22; color: #cbeedd; }
+html.dark .note-lilac  { background-color: #251e34; color: #e2d6fa; }
+html.dark .note-paper  { background-color: #1b1e27; color: #e2e8f0; }
+
+.note-checkbox {
+  border-color: rgba(15, 23, 42, 0.34);
+}
+.note-checkbox:hover {
+  border-color: rgba(15, 23, 42, 0.68);
+}
+html.dark .note-checkbox {
+  border-color: rgba(255, 255, 255, 0.34);
+}
+html.dark .note-checkbox:hover {
+  border-color: rgba(255, 255, 255, 0.68);
+}
+
+/* Style B External Frosted Pill Hang-Tags */
+.eyelet {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.14);
+  border: 1.4px solid rgba(15, 23, 42, 0.42);
+  pointer-events: none;
+  z-index: 22;
+}
+html.dark .eyelet {
+  background: rgba(0, 0, 0, 0.45);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.frosted-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 26px;
+  padding: 0 10px 0 14px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  box-shadow: 0 5px 14px -3px rgba(15, 23, 42, 0.2), 0 1px 3px rgba(15, 23, 42, 0.08);
+  font-family: 'Segoe UI', 'Microsoft YaHei UI', system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  white-space: nowrap;
+  transform-origin: 6px 13px;
+  cursor: pointer;
+}
+html.dark .frosted-tag {
+  background: #1c212e;
+  color: #f1f5f9;
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 16px -3px rgba(0, 0, 0, 0.65);
+}
+.frosted-tag::before {
+  content: '';
+  position: absolute;
+  left: 4.5px;
+  top: 50%;
+  width: 4.5px;
+  height: 4.5px;
+  transform: translateY(-50%);
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.14);
+  border: 1px solid rgba(15, 23, 42, 0.35);
+}
+html.dark .frosted-tag::before {
+  background: rgba(0, 0, 0, 0.5);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.frosted-tag-rigid {
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 120ms ease, box-shadow 120ms ease;
+}
+.frosted-tag-rigid:hover {
+  border-color: rgba(99, 102, 241, 0.55);
+  box-shadow: 0 8px 20px -3px rgba(15, 23, 42, 0.28);
+}

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 270" width="920" height="270" fill="none">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="270" rx="18" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Step 1: Spotlight Capture -->
+  <g transform="translate(28, 32)">
+    <rect width="256" height="206" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="14" y="14" width="62" height="20" rx="10" fill="#eff6ff"/>
+    <text x="45" y="28" text-anchor="middle" fill="#2563eb" font-family="Segoe UI, sans-serif" font-size="10.5" font-weight="700">STEP 01</text>
+    <text x="14" y="54" fill="#0f172a" font-family="Segoe UI, Microsoft YaHei UI, sans-serif" font-size="14.5" font-weight="700">极速符号捕获</text>
+    <text x="14" y="74" fill="#64748b" font-family="Segoe UI, Microsoft YaHei UI, sans-serif" font-size="11.5">Alt+Space 呼出 · 失焦悬浮不收起</text>
+
+    <rect x="14" y="92" width="228" height="32" rx="16" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="26" y="112" fill="#334155" font-family="Consolas, monospace" font-size="11">&amp;work !idea ?3d #tag</text>
+
+    <rect x="14" y="136" width="228" height="54" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+    <text x="128" y="159" text-anchor="middle" fill="#475569" font-family="Segoe UI, Microsoft YaHei UI, sans-serif" font-size="11.5" font-weight="600">拖入任意文件 / 粘贴路径</text>
+    <text x="128" y="177" text-anchor="middle" fill="#64748b" font-family="Consolas, monospace" font-size="10">自动转为 [name](./rel) 或 file:///</text>
+  </g>
+
+  <line x1="292" y1="135" x2="324" y2="135" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Step 2: Local Markdown Engine -->
+  <g transform="translate(332, 32)">
+    <rect width="256" height="206" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="14" y="14" width="62" height="20" rx="10" fill="#fef3c7"/>
+    <text x="45" y="28" text-anchor="middle" fill="#d97706" font-family="Segoe UI, sans-serif" font-size="10.5" font-weight="700">STEP 02</text>
+    <text x="14" y="54" fill="#0f172a" font-family="Segoe UI, Microsoft YaHei UI, sans-serif" font-size="14.5" font-weight="700">纯本地 Markdown 路由</text>
+    <text x="14" y="74" fill="#64748b" font-family="Segoe UI, Microsoft YaHei UI, sans-serif" font-size="11.5">原子落盘 · 多目录热监听 (80ms 防抖)</text>
+
+    <rect x="14" y="92" width="228" height="44" rx="9" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="24" y="110" fill="#92400e" font-family="Consolas, monospace" font-size="11" font-weight="700">INBOX.md</text>
+    <text x="24" y="126" fill="#b45309" font-family="Segoe UI, Microsoft YaHei UI, sans-serif" font-size="10.5">默认收件箱 · 冷静期想法到期转正</text>
+
+    <rect x="14" y="146" width="228" height="44" rx="9" fill="#f0f9ff" stroke="#bae6fd"/>
+    <text x="24" y="164" fill="#075985" font-family="Consolas, monospace" font-size="11" font-weight="700">&lt;workspace&gt;/TODO.md</text>
+    <text x="24" y="180" fill="#0369a1" font-family="Segoe UI, Microsoft YaHei UI, sans-serif" font-size="10.5">支持绑定任意本地项目目录 · 零锁定</text>
+  </g>
+
+  <line x1="596" y1="135" x2="628" y2="135" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Step 3: Floating Sticky Notes + Physical Hang-Tags -->
+  <g transform="translate(636, 32)">
+    <rect width="256" height="206" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <rect x="14" y="14" width="62" height="20" rx="10" fill="#ecfdf5"/>
+    <text x="45" y="28" text-anchor="middle" fill="#059669" font-family="Segoe UI, sans-serif" font-size="10.5" font-weight="700">STEP 03</text>
+    <text x="14" y="54" fill="#0f172a" font-family="Segoe UI, Microsoft YaHei UI, sans-serif" font-size="14.5" font-weight="700">自由浮签 + 物理吊牌</text>
+    <text x="14" y="74" fill="#64748b" font-family="Segoe UI, Microsoft YaHei UI, sans-serif" font-size="11.5">独立原生透明窗 · 按需懒加载零占用</text>
+
+    <rect x="14" y="92" width="126" height="98" rx="11" fill="#fff2b2" stroke="#eab308" stroke-opacity="0.45"/>
+    <text x="24" y="112" fill="#3b2f0b" font-family="Consolas, monospace" font-size="10.5" font-weight="700">INBOX.md</text>
+    <line x1="14" y1="120" x2="140" y2="120" stroke="#3b2f0b" stroke-opacity="0.12"/>
+    <rect x="24" y="132" width="10" height="10" rx="2.5" stroke="#3b2f0b" stroke-opacity="0.5"/>
+    <text x="40" y="141" fill="#3b2f0b" font-family="Segoe UI, Microsoft YaHei UI, sans-serif" font-size="10.5">清理磁盘</text>
+    <circle cx="131" cy="138" r="4" fill="#3b2f0b" fill-opacity="0.18" stroke="#3b2f0b" stroke-opacity="0.5"/>
+
+    <!-- Cord & Tag -->
+    <path d="M 131 138 Q 146 138 156 138" stroke="#475569" stroke-width="1.3"/>
+    <rect x="150" y="126" width="92" height="24" rx="12" fill="#ffffff" stroke="#6366f1" stroke-width="1.2"/>
+    <circle cx="164" cy="138" r="3.5" fill="#f59e0b"/>
+    <text x="173" y="142" fill="#0f172a" font-family="Segoe UI, sans-serif" font-size="10" font-weight="600">report.md</text>
+    <text x="196" y="168" text-anchor="middle" fill="#64748b" font-family="Segoe UI, Microsoft YaHei UI, sans-serif" font-size="10">悬停 220ms 刚性展开</text>
+    <text x="196" y="183" text-anchor="middle" fill="#64748b" font-family="Segoe UI, Microsoft YaHei UI, sans-serif" font-size="10">左键打开 · 右键定位</text>
+  </g>
+</svg>
