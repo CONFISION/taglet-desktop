@@ -20,7 +20,7 @@ import {
   getCurrentWindowGeometry,
   listenEvent,
   loadUiState,
-  loadWorkspaceSnapshot,
+  listWorkspaceNames,
   openCaptureWithPrefix,
   openSettingsWindow,
   readSingleNoteFile,
@@ -99,8 +99,8 @@ export const StickyNoteWindow: React.FC<StickyNoteWindowProps> = ({ file }) => {
   }, [file]);
 
   const refreshWorkspacesList = useCallback(async () => {
-    const snap = await loadWorkspaceSnapshot();
-    setWorkspaces(snap.workspaces);
+    // 只取名字（read_dir），不拉全量快照，所以可以安全地被 ui-changed 高频触发
+    setWorkspaces(await listWorkspaceNames());
   }, []);
 
   useEffect(() => {

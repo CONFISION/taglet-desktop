@@ -66,6 +66,14 @@ export async function loadWorkspaceSnapshot(): Promise<WorkspaceSnapshot> {
   return invoke<WorkspaceSnapshot>('list_and_read_workspace_files');
 }
 
+/** 轻量接口：只取工作区名字，不读任何 TODO.md 正文 */
+export async function listWorkspaceNames(): Promise<string[]> {
+  if (!isTauriRuntime()) {
+    return ['harness', 'thesis', 'sigil'];
+  }
+  return invoke<string[]>('list_workspace_names');
+}
+
 export async function readSingleNoteFile(relPath: string): Promise<string> {
   if (!isTauriRuntime()) {
     const snap = await loadWorkspaceSnapshot();

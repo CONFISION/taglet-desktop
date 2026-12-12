@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
@@ -22,6 +23,33 @@ use crate::windows::{
 pub fn list_and_read_workspace_files(app: AppHandle) -> Result<WorkspaceSnapshot, String> {
     let ui = get_cached_ui_state(&app);
     list_and_read_workspace_files_inner(&ui)
+}
+
+/// 只返回工作区名字（目录名 + 自定义绑定键），不读取任何 TODO.md 内容。
+/// 便签在 ui-changed 时用它刷新「转正」下拉，避免整份快照（含全部文件正文）的读盘开销。
+#[tauri::command]
+pub fn list_workspace_names(app: AppHandle) -> Vec<String> {
+    let ui = get_cached_ui_state(&app);
+    let mut names: BTreeSet<String> = BTreeSet::new();
+
+    if let Ok(entries) = fs::read_dir(workspace_root()) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !path.is_dir() {
+                continue;
+            }
+            if let Some(name) = path.file_name().and_then(|s| s.to_str()) {
+                if name.starts_with('.') {
+                    continue;
+                }
+                if path.join("TODO.md").exists() {
+                    names.insert(name.to_string());
+                }
+            }
+        }
+    }
+    names.extend(ui.workspace_paths.keys().cloned());
+    names.into_iter().collect()
 }
 
 #[tauri::command]

@@ -177,6 +177,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::list_and_read_workspace_files,
+            commands::list_workspace_names,
             commands::read_single_note_file,
             commands::atomic_write_markdown_file,
             commands::upsert_workspace,
