@@ -165,9 +165,30 @@ function parseCoolExpression(
   }
   const mdMatch = /^(\d{1,2})-(\d{1,2})$/.exec(rawBody);
   if (mdMatch) {
-    const iso = `${todayIso.slice(0, 4)}-${mdMatch[1].padStart(2, '0')}-${mdMatch[2].padStart(2, '0')}`;
-    if (parseIsoDate(iso)) {
-      return { valid: true, coolUntil: iso, explicitNone: false };
+    const mm = mdMatch[1].padStart(2, '0');
+    const dd = mdMatch[2].padStart(2, '0');
+    const baseYear = parseInt(todayIso.slice(0, 4), 10);
+    const thisYearIso = `${baseYear}-${mm}-${dd}`;
+
+    if (parseIsoDate(thisYearIso)) {
+      if (thisYearIso >= todayIso) {
+        return { valid: true, coolUntil: thisYearIso, explicitNone: false };
+      }
+      // Already passed this year → roll forward to next year (skip non-leap years for 02-29)
+      for (let offset = 1; offset <= 4; offset++) {
+        const nextIso = `${baseYear + offset}-${mm}-${dd}`;
+        if (parseIsoDate(nextIso)) {
+          return { valid: true, coolUntil: nextIso, explicitNone: false };
+        }
+      }
+    } else if (mm === '02' && dd === '29') {
+      // Non-leap current year with explicit ?02-29 → roll to next leap year
+      for (let offset = 1; offset <= 4; offset++) {
+        const nextIso = `${baseYear + offset}-02-29`;
+        if (parseIsoDate(nextIso)) {
+          return { valid: true, coolUntil: nextIso, explicitNone: false };
+        }
+      }
     }
     return { valid: false, coolUntil: null, explicitNone: false };
   }

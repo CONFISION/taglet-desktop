@@ -12,6 +12,7 @@ import {
   type TaskItem,
 } from '@sigil/core';
 import { PromoteDropdown } from '../components/PromoteDropdown';
+import { NoteContextMenu } from '../components/NoteContextMenu';
 import type { HangTagAnchorGroup } from '../components/HangTagOverlay';
 import { extractFileAttachments } from '../lib/fileRefs';
 import {
@@ -58,6 +59,12 @@ export const StickyNoteWindow: React.FC<StickyNoteWindowProps> = ({ file }) => {
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [initialLoaded, setInitialLoaded] = useState(false);
   const [promoteChoices, setPromoteChoices] = useState<Record<string, string>>({});
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+    task: TaskItem | null;
+    taskKey: string | null;
+  } | null>(null);
 
   const cardRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -80,8 +87,8 @@ export const StickyNoteWindow: React.FC<StickyNoteWindowProps> = ({ file }) => {
     setInitialLoaded(true);
   }, [file]);
 
-  const refreshUiAndWorkspaces = useCallback(async () => {
-    const [ui, snap] = await Promise.all([loadUiState(), loadWorkspaceSnapshot()]);
+  const refreshUiOnly = useCallback(async () => {
+    const ui = await loadUiState();
     setTheme(ui.theme);
     setDisplayMode(ui.displayMode);
     setDefaultCoolDays(ui.defaultCoolDays);
@@ -89,30 +96,36 @@ export const StickyNoteWindow: React.FC<StickyNoteWindowProps> = ({ file }) => {
     if (ui.notes[file]?.color) {
       setColor(ui.notes[file].color);
     }
-    setWorkspaces(snap.workspaces);
-    const content = snap.files[file] ?? '';
-    setRawContent(content);
-    setTasks(parseMarkdownTasks(file, content));
   }, [file]);
+
+  const refreshWorkspacesList = useCallback(async () => {
+    const snap = await loadWorkspaceSnapshot();
+    setWorkspaces(snap.workspaces);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     const unsubs: Array<() => void> = [];
 
-    void refreshUiAndWorkspaces();
+    void Promise.all([refreshUiOnly(), refreshFileOnly()]);
 
     listenEvent<string | null>('sigil://files-changed', (changedRel) => {
       if (changedRel && changedRel !== '*' && changedRel !== file) {
         return;
       }
       void refreshFileOnly();
+      if (changedRel === '*' || !changedRel) {
+        void refreshWorkspacesList();
+      }
     }).then((u) => {
       if (cancelled) u();
       else unsubs.push(u);
     });
 
     listenEvent<void>('sigil://ui-changed', () => {
-      void refreshUiAndWorkspaces();
+      void refreshUiOnly();
+      // 工作区的增删同样走 ui-changed；不刷新列表会让「转正」下拉停在旧数据
+      void refreshWorkspacesList();
     }).then((u) => {
       if (cancelled) u();
       else unsubs.push(u);
@@ -122,7 +135,7 @@ export const StickyNoteWindow: React.FC<StickyNoteWindowProps> = ({ file }) => {
       cancelled = true;
       unsubs.forEach((u) => u());
     };
-  }, [file, refreshFileOnly, refreshUiAndWorkspaces]);
+  }, [file, refreshFileOnly, refreshUiOnly, refreshWorkspacesList]);
 
   const handleCycleColor = async () => {
     const nextColor = NOTE_COLORS[(NOTE_COLORS.indexOf(color) + 1) % NOTE_COLORS.length];
@@ -183,11 +196,38 @@ export const StickyNoteWindow: React.FC<StickyNoteWindowProps> = ({ file }) => {
     await atomicWriteMarkdownFile(file, nextRaw);
   };
 
-  const { dueTasks, normalTasks, openCount, parsedMap, hasAnyAttachments } = useMemo(() => {
+  const handleClearCompleted = async () => {
+    const completed = tasks.filter((t) => t.done);
+    if (completed.length === 0) return;
+    let nextRaw = rawContent;
+    for (const t of completed) {
+      nextRaw = replaceOrRemoveTaskLine(nextRaw, t, null);
+    }
+    setRawContent(nextRaw);
+    setTasks(parseMarkdownTasks(file, nextRaw));
+    await atomicWriteMarkdownFile(file, nextRaw);
+  };
+
+  const openContextMenu = (
+    e: React.MouseEvent,
+    task: TaskItem | null = null,
+    taskKey: string | null = null
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setContextMenu({ x: e.clientX, y: e.clientY, task, taskKey });
+  };
+
+  const closeContextMenu = useCallback(() => {
+    setContextMenu(null);
+  }, []);
+
+  const { dueTasks, normalTasks, openCount, completedCount, parsedMap, hasAnyAttachments } = useMemo(() => {
     const due: TaskItem[] = [];
     const normal: TaskItem[] = [];
     const map = new Map<string, ReturnType<typeof extractFileAttachments>>();
     let open = 0;
+    let completed = 0;
     let anyAtt = false;
 
     for (const t of tasks) {
@@ -195,15 +235,29 @@ export const StickyNoteWindow: React.FC<StickyNoteWindowProps> = ({ file }) => {
       const extracted = extractFileAttachments(t.text);
       map.set(key, extracted);
       if (extracted.attachments.length > 0) anyAtt = true;
-      if (!t.done) open++;
+      if (t.done) completed++;
+      else open++;
       if (!t.done && t.cool && today >= t.cool) {
         due.push(t);
       } else {
         normal.push(t);
       }
     }
-    return { dueTasks: due, normalTasks: normal, openCount: open, parsedMap: map, hasAnyAttachments: anyAtt };
+    return {
+      dueTasks: due,
+      normalTasks: normal,
+      openCount: open,
+      completedCount: completed,
+      parsedMap: map,
+      hasAnyAttachments: anyAtt,
+    };
   }, [tasks, today]);
+
+  useEffect(() => {
+    if (dueTasks.length > 0 && workspaces.length === 0) {
+      void refreshWorkspacesList();
+    }
+  }, [dueTasks.length, workspaces.length, refreshWorkspacesList]);
 
   const measureTagAnchors = useCallback(() => {
     if (!hasAnyAttachments || !cardRef.current) {
@@ -267,8 +321,18 @@ export const StickyNoteWindow: React.FC<StickyNoteWindowProps> = ({ file }) => {
   }, [hasAnyAttachments, measureTagAnchors]);
 
   return (
-    <div className={`w-full h-full pl-2 ${hasAnyAttachments ? 'pt-[68px] pb-[40px] pr-[158px]' : 'py-2 pr-2'}`}>
-      <div ref={cardRef} className={`sticky-card note-${color}`}>
+    <div
+      onContextMenu={(e) => {
+        e.preventDefault();
+        setContextMenu(null);
+      }}
+      className={`w-full h-full pl-2 ${hasAnyAttachments ? 'pt-[68px] pb-[40px] pr-[158px]' : 'py-2 pr-2'}`}
+    >
+      <div
+        ref={cardRef}
+        onContextMenu={(e) => openContextMenu(e, null, null)}
+        className={`sticky-card note-${color}`}
+      >
         {/* OS-Native Drag Region Header */}
         <div
           data-tauri-drag-region
@@ -334,7 +398,10 @@ export const StickyNoteWindow: React.FC<StickyNoteWindowProps> = ({ file }) => {
         {/* Scrollable Task List */}
         <div
           ref={scrollRef}
-          onScroll={hasAnyAttachments ? measureTagAnchors : undefined}
+          onScroll={() => {
+            if (contextMenu) setContextMenu(null);
+            if (hasAnyAttachments) measureTagAnchors();
+          }}
           className="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-1.5 select-text"
         >
           {dueTasks.length > 0 && (
@@ -349,7 +416,10 @@ export const StickyNoteWindow: React.FC<StickyNoteWindowProps> = ({ file }) => {
                 return (
                   <div
                     key={key}
-                    className="rounded-xl bg-white/75 dark:bg-black/25 p-2 flex flex-col gap-1.5"
+                    onContextMenu={(e) => openContextMenu(e, t, key)}
+                    className={`rounded-xl bg-white/75 dark:bg-black/25 p-2 flex flex-col gap-1.5 ${
+                      contextMenu?.taskKey === key ? 'ring-1 ring-black/20 dark:ring-white/25' : ''
+                    }`}
                   >
                     <p className="text-xs leading-snug break-words">{t.text}</p>
                     <div className="flex items-center gap-1 flex-wrap">
@@ -402,9 +472,10 @@ export const StickyNoteWindow: React.FC<StickyNoteWindowProps> = ({ file }) => {
                   ref={(el) => {
                     rowRefs.current[key] = el;
                   }}
+                  onContextMenu={(e) => openContextMenu(e, t, key)}
                   className={`rounded-lg px-1.5 py-1.5 flex items-start gap-2 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] snappy ${
-                    t.done ? 'opacity-45' : ''
-                  } ${hasAtt ? 'pr-5' : ''}`}
+                    contextMenu?.taskKey === key ? 'bg-black/[0.07] dark:bg-white/[0.1]' : ''
+                  } ${t.done ? 'opacity-45' : ''} ${hasAtt ? 'pr-5' : ''}`}
                 >
                   <button
                     type="button"
@@ -474,6 +545,22 @@ export const StickyNoteWindow: React.FC<StickyNoteWindowProps> = ({ file }) => {
           </svg>
         </div>
       </div>
+
+      {/* Custom Native-Style Context Menu */}
+      {contextMenu && (
+        <NoteContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          boundsRef={cardRef}
+          targetTask={contextMenu.task}
+          completedCount={completedCount}
+          onToggleDone={(t) => void handleToggleDone(t)}
+          onDeleteTask={(t) => void handleDrop(t)}
+          onClearCompleted={() => void handleClearCompleted()}
+          onQuickCapture={() => void openCaptureWithPrefix(wsPrefix)}
+          onClose={closeContextMenu}
+        />
+      )}
 
       {/* On-Demand Lazy Physics Hang-Tag System (only loaded & mounted when note has attachments) */}
       {hasAnyAttachments && tagLayout.groups.length > 0 && (

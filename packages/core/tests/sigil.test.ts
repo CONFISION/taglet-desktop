@@ -100,6 +100,17 @@ describe('Sigil DSL v1.0 Acceptance Matrix (T1–T10)', () => {
     expect(r.isValid).toBe(false);
     expect(r.text).toBe('');
   });
+
+  it('?MM-DD rolls over to next year when date is earlier than today', () => {
+    const nextYear = parseSigilInput('?01-05 新年后再评估这个功能', OPTS);
+    expect(nextYear.coolUntil).toBe('2027-01-05');
+
+    const sameYear = parseSigilInput('?12-20 年底前再看一眼', OPTS);
+    expect(sameYear.coolUntil).toBe('2026-12-20');
+
+    const leapDay = parseSigilInput('?02-29 闰年提醒', OPTS);
+    expect(leapDay.coolUntil).toBe('2028-02-29');
+  });
 });
 
 describe('Markdown Protocol Compatibility', () => {
