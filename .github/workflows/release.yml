@@ -73,3 +73,18 @@ jobs:
             数据目录：`%USERPROFILE%\.sigil-workspace\`
           releaseDraft: true
           prerelease: false
+
+      # 仓库里有 docs/release-notes/<tag>.md 就用它覆盖上面的占位正文
+      - name: 应用版本发布说明（若存在）
+        if: success()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          note="docs/release-notes/${RELEASE_TAG}.md"
+          if [ -f "$note" ]; then
+            gh release edit "${RELEASE_TAG}" --notes-file "$note"
+            echo "已应用发布说明：$note"
+          else
+            echo "未找到 $note，保留默认正文"
+          fi
