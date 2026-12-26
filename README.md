@@ -132,3 +132,13 @@ taglet-desktop/
 ```
 
 </details>
+
+## 📜 许可协议
+
+Taglet 采用 [PolyForm Noncommercial License 1.0.0](./LICENSE)，属于源码可用（source-available）的非商业许可，并非 OSI 开源协议。
+
+- **非商业用途免费**：个人学习、研究、爱好项目等非商业用途可按许可条款使用、修改和分发。
+- **商业用途另行授权**：包括企业内部经营用途在内的商业使用，需事先取得版权持有人的书面商业授权。
+- **保留声明**：分发时须附带完整许可文本及 `Required Notice: Copyright (c) 2026 Kuinehisa`。
+
+商业授权请通过 [@CONFISION](https://github.com/CONFISION) 联系版权持有人。第三方依赖仍适用各自许可。

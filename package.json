@@ -2,6 +2,7 @@
   "name": "sigil-monorepo",
   "version": "1.0.0",
   "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
     "test": "pnpm --filter @sigil/core test",
     "dev:web": "pnpm --filter @sigil/desktop dev",
